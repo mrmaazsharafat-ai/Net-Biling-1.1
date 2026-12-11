@@ -1,0 +1,78 @@
+name: Build NetBill APK
+
+on:
+  workflow_dispatch:        # "Run workflow" button
+  push:
+    branches: [main]        # har naya upload / commit par bhi
+
+permissions:
+  contents: write           # release mein APK lagane ke liye
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      # Agar aap ne naya NetBill zip repository mein upload kiya hai to pehle wo khul kar
+      # files badal degi (.github aur signing ko nahi chhoo'ti).
+      - name: Uploaded zip ho to update laga do
+        run: bash scripts/apply-update-zip.sh
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: Icons + version number
+        run: node scripts/prepare-android.mjs
+        env:
+          BUILD_NUMBER: ${{ github.run_number }}
+
+      - name: Copy app into Android project
+        run: npx cap sync android
+
+      # Har baar wohi signing key use hoti hai, is liye nayi APK purani ke upar
+      # update ho jati hai aur data delete nahi hota.
+      - name: Use fixed signing key
+        run: |
+          mkdir -p ~/.android
+          cp signing/debug.keystore ~/.android/debug.keystore
+
+      - name: Build APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/NetBill.apk
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NetBill-APK
+          path: out/NetBill.apk
+
+      - name: Publish download link (Releases)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: NetBill APK (build ${{ github.run_number }})
+          body: "Phone par `NetBill.apk` download karke install karo."
+          files: out/NetBill.apk
+          make_latest: true
