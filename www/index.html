@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f1b2d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NetBill">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>NetBill - Internet Bill Manager</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#17202e;--mut:#6b7788;--line:#e3e8f0;--pri:#1f6feb;--pri2:#e8f0fe;--ok:#12805c;--okbg:#e3f6ee;--bad:#c62828;--badbg:#fdeaea;--warn:#a85d00;--warnbg:#fff3df;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:215px 1fr;min-height:100vh}
+.side{background:#0f1b2d;color:#c5d0e2;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.logo{font-size:19px;font-weight:700;color:#fff;padding:2px 10px 14px}
+.logo small{display:block;font-size:11px;font-weight:400;color:#7f90ab}
+.nav{border:0;background:none;color:inherit;text-align:left;padding:10px 12px;border-radius:9px;font:inherit;cursor:pointer;display:flex;gap:10px;align-items:center}
+.nav:hover{background:#18283f}.nav.on{background:var(--pri);color:#fff}
+.sidefoot{margin-top:auto;font-size:11px;color:#7f90ab;padding:8px 10px;line-height:1.5}
+main{padding:22px 26px;min-width:0}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head h1{font-size:22px;margin:0;flex:1}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:9px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f0f3f9}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:#1858bd}
+.btn.wa{background:#1fa855;border-color:#1fa855;color:#fff}.btn.wa:hover{background:#178a45}
+.btn.danger{color:var(--bad);border-color:#f0c4c4}
+.btn.sm{padding:4px 9px;font-size:12.5px;border-radius:7px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.card .k{color:var(--mut);font-size:12.5px}.card .v{font-size:22px;font-weight:700;margin-top:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:16px}
+.panel h2{font-size:15px;margin:0 0 12px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid #cfd6e2;border-radius:9px;background:#fff;color:var(--ink);max-width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid #b9d0fb;border-color:var(--pri)}
+.bar input[type=text],.bar input:not([type]){min-width:230px}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;color:var(--mut);font-weight:600;background:#fafbfe;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+.sub{color:var(--mut);font-size:12px}
+.act{white-space:nowrap;text-align:right}.act .btn{margin-left:4px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600}
+.b-ok{background:var(--okbg);color:var(--ok)}.b-bad{background:var(--badbg);color:var(--bad)}.b-warn{background:var(--warnbg);color:var(--warn)}.b-gray{background:#eceff5;color:#566;}
+.bad{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
+.banner{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:11px 14px;border-radius:10px;margin-bottom:10px;background:var(--warnbg);color:#6b4000;border:1px solid #f1d9a8}
+.banner.info{background:var(--pri2);color:#123a7a;border-color:#c4d8fb}
+.banner .sp{flex:1}
+.chart{display:flex;gap:14px;align-items:flex-end;height:150px;padding-top:6px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;min-width:0}
+.chart .bars{display:flex;gap:4px;align-items:flex-end;height:112px;width:100%;justify-content:center}
+.chart .bars div{width:34%;max-width:30px;border-radius:5px 5px 0 0;min-height:2px}
+.chart .l{font-size:11.5px;color:var(--mut);margin-top:6px;white-space:nowrap}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+#modal{position:fixed;inset:0;background:rgba(15,27,45,.5);display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto;z-index:50}
+#modal.open{display:flex}
+.mbox{background:#fff;border-radius:14px;padding:20px;width:100%;max-width:560px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mbox.wide{max-width:780px}
+.mbox h3{margin:0 0 14px;font-size:17px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mut)}
+.form label.full{grid-column:1/-1}
+.form input,.form select,.form textarea{color:var(--ink);font-size:14px}
+.mfoot{display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap}.mfoot .sp{flex:1}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#17202e;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw}
+#toast.show{opacity:1}
+textarea.msg{width:100%;min-height:210px;line-height:1.5}
+.set label{display:block;margin:10px 0 4px;font-size:12.5px;color:var(--mut)}
+.set input,.set textarea,.set select{width:100%}
+.set .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chk{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important;font-size:14px!important}.chk input{width:auto}
+.hint{font-size:12px;color:var(--mut)}
+code.ph{background:#eef2f8;padding:1px 5px;border-radius:4px;font-size:12px}
+.empty{padding:34px;text-align:center;color:var(--mut)}
+#printArea{display:none}
+.inv{font-family:Arial,sans-serif;color:#000;max-width:640px;margin:0 auto;padding:20px}
+.inv h2{margin:0}.inv table{margin:14px 0}.inv td,.inv th{border:1px solid #999;padding:7px 10px;background:none;color:#000;font-size:13px}
+.inv .tot td{font-weight:700;font-size:14px}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}}
+@media(max-width:820px){
+ .app{grid-template-columns:1fr}
+ .side{position:fixed;bottom:0;left:0;right:0;top:auto;height:auto;flex-direction:row;padding:6px;z-index:40;justify-content:space-around;gap:0}
+ .logo,.sidefoot{display:none}.nav{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px;text-align:center}
+ main{padding:calc(14px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom))}.form{grid-template-columns:1fr}.set .row{grid-template-columns:1fr}
+ .side{padding-bottom:calc(6px + env(safe-area-inset-bottom))}
+ #nav{display:flex;flex:1;justify-content:space-around}.nav{flex:1;align-items:center;justify-content:center}
+ input,select,textarea{font-size:16px!important}
+ .btn{padding:10px 14px}.btn.sm{padding:8px 12px;font-size:13.5px}
+ .head h1{font-size:19px}.cards{grid-template-columns:1fr 1fr}.card .v{font-size:19px}
+ .bar input[type=text],.bar input:not([type]){min-width:0;flex:1 1 100%}.bar select{flex:1 1 40%}
+ .tw{background:none;border:0;overflow:visible}
+ .tw table,.tw tbody,.tw tr,.tw td{display:block;width:100%}
+ .tw tr:has(th){display:none}
+ .tw tr{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;padding:8px 4px}
+ .tw td{border:0;padding:5px 12px;text-align:left!important}
+ .tw td[data-l]{display:flex;justify-content:space-between;align-items:center;gap:10px}
+ .tw td[data-l]::before{content:attr(data-l);color:var(--mut);font-size:12px}
+ .tw td.act{display:flex;flex-wrap:wrap;gap:6px;padding-top:8px}.tw td.act .btn{margin:0}
+ #modal{padding:0;align-items:flex-end}
+ .mbox,.mbox.wide{max-width:none;border-radius:16px 16px 0 0;max-height:94vh;overflow:auto;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+ .mfoot .btn{flex:1}.mfoot .sp{display:none}
+}
+/* ===== Opening animation ===== */
+#intro{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+ background:radial-gradient(ellipse at 50% 38%,#173a6e 0%,#0f1b2d 62%);color:#fff;overflow:hidden;cursor:pointer;
+ animation:inOut .55s ease 3.5s forwards}
+#intro .glow{position:absolute;width:300px;height:300px;border-radius:50%;left:50%;top:38%;transform:translate(-50%,-50%) scale(.4);
+ background:radial-gradient(circle,rgba(66,133,255,.45),rgba(66,133,255,0) 68%);opacity:0;animation:inGlow 2.8s ease .2s forwards}
+#intro svg{width:150px;height:125px;position:relative;overflow:visible;animation:inFloat 3.2s ease-in-out .3s both}
+#intro .arc{fill:none;stroke:#fff;stroke-width:6.5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#intro .a3{animation:inDraw .55s cubic-bezier(.4,0,.2,1) .25s forwards}
+#intro .a2{animation:inDraw .55s cubic-bezier(.4,0,.2,1) .5s forwards}
+#intro .a1{animation:inDraw .55s cubic-bezier(.4,0,.2,1) .75s forwards;stroke:#8fc0ff}
+#intro .dot,#intro .bar{fill:#fff;transform-box:fill-box;transform-origin:center;opacity:0}
+#intro .dot{animation:inPop .45s cubic-bezier(.3,1.6,.5,1) .15s forwards}
+#intro .bar{animation:inPop .45s ease 1s forwards}
+#intro .pulse{fill:none;stroke:#8fc0ff;stroke-width:2;transform-box:fill-box;transform-origin:center;opacity:0;animation:inPulse 1.6s ease-out 1.1s 1}
+#intro h1{margin:26px 0 0;font:700 30px/1.1 "Segoe UI",system-ui,sans-serif;letter-spacing:.5px;opacity:0;transform:translateY(14px);animation:inUp .7s ease 1.2s forwards;
+ background:linear-gradient(100deg,#fff 40%,#9cc8ff 50%,#fff 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+ animation:inUp .7s ease 1.2s forwards,inShine 1.4s ease 2s 1 forwards}
+#intro .line{height:2px;width:0;margin:14px 0 12px;border-radius:2px;background:linear-gradient(90deg,transparent,#5aa0ff,transparent);animation:inLine .7s ease 1.7s forwards}
+#intro .pw{font:400 14px/1.2 "Segoe UI",system-ui,sans-serif;color:#b9c8df;letter-spacing:.4px;opacity:0;transform:translateY(8px);animation:inUp .7s ease 2s forwards}
+#intro .pw b{color:#fff;font-weight:600}
+#intro .app{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));font:500 11.5px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#6f86a8;opacity:0;animation:inUp .6s ease 2.3s forwards}
+@keyframes inDraw{to{stroke-dashoffset:0}}
+@keyframes inPop{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:scale(1)}}
+@keyframes inPulse{0%{opacity:.8;transform:scale(1)}100%{opacity:0;transform:scale(5)}}
+@keyframes inUp{to{opacity:1;transform:none}}
+@keyframes inLine{to{width:150px}}
+@keyframes inShine{from{background-position:120% 0}to{background-position:-20% 0}}
+@keyframes inGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}40%{opacity:1}100%{opacity:.75;transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes inFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes inOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+@media (prefers-reduced-motion:reduce){#intro,#intro *{animation-duration:.01s!important;animation-delay:0s!important}#intro{animation:inOut .3s ease 1.2s forwards!important}}
+@media print{#intro{display:none!important}}
+</style>
+</head>
+<body>
+<div id="intro" aria-label="PrimeSoft Solutions - Powered by Maaz Sharafat">
+  <div class="glow"></div>
+  <svg viewBox="0 0 120 100" aria-hidden="true">
+    <circle class="pulse" cx="60" cy="78" r="5"/>
+    <path class="arc a3" pathLength="1" d="M20.7 50.5A48 48 0 0 1 99.3 50.5"/>
+    <path class="arc a2" pathLength="1" d="M33 59.1A33 33 0 0 1 87 59.1"/>
+    <path class="arc a1" pathLength="1" d="M45.3 67.7A18 18 0 0 1 74.7 67.7"/>
+    <circle class="dot" cx="60" cy="78" r="5"/>
+    <rect class="bar" x="36" y="87" width="48" height="7" rx="3.5"/>
+  </svg>
+  <h1>PrimeSoft Solutions</h1>
+  <div class="line"></div>
+  <div class="pw">Powered by <b>Maaz Sharafat</b></div>
+  <div class="app">NetBill &middot; Internet Bill Manager</div>
+</div>
+<script>(function(){var e=document.getElementById('intro');if(!e)return;function g(){if(e&&e.parentNode)e.parentNode.removeChild(e);e=null}e.addEventListener('click',g);setTimeout(g,4300)})();</script>
+<div class="app">
+  <aside class="side">
+    <div class="logo">NetBill<small>Internet Bill Manager</small></div>
+    <div id="nav"></div>
+    <div class="sidefoot" id="sidefoot"></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="modal"></div>
+<div id="toast"></div>
+<div id="printArea"></div>
+
+<script>
+/* ================= Helpers ================= */
+const KEY='netbill_v1', SNAP='netbill_snaps_v1';
+const APP_VER='1.1';
+const $=s=>document.querySelector(s);
+const isNative=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const curMonth=()=>today().slice(0,7);
+const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return iso(d)};
+const diffDays=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5);
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mLabel=mk=>{const p=String(mk).split('-');return MN[+p[1]-1]+' '+p[0]};
+const mShort=mk=>{const p=mk.split('-');return MS[+p[1]-1]+' '+p[0].slice(2)};
+const fDate=s=>{if(!s)return '-';const p=s.split('-');return +p[2]+' '+MS[+p[1]-1]+' '+p[0]};
+const money=n=>'Rs '+Math.round(+n||0).toLocaleString('en-US');
+const sum=a=>a.reduce((s,x)=>s+(+x||0),0);
+function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('0'))d='92'+d.slice(1);else if(d.length===10&&d[0]==='3')d='92'+d;return(d.length>=11&&d.length<=15)?d:''}
+
+/* ================= Data ================= */
+const TPL_BILL="Assalam o Alaikum {name} sahab,\n{company} ki taraf se aap ka {month} ka internet bill:\n\nBill No: {billno}\nPackage: {package}\nIs mahine ka bill: {amount}\nPichla baqaya: {prev}\n*Kul adaigi: {total}*\nAakhri tareekh: {due}\n\n{payinfo}\n\nShukriya! 🙏";
+const TPL_REMIND="Assalam o Alaikum {name} sahab,\n{company} ki taraf se yaad dehani: aap ke internet bill ({month}) ka *{total}* baqaya hai.\nAakhri tareekh: {due}\n\nMeharbani karke jald adaigi kar dein, taake connection chalta rahe.\n{payinfo}\n\nShukriya! 🙏";
+const TPL_RECEIPT="Shukriya {name} sahab! 🙏\nAap ki *{paid}* ki adaigi mil gayi hai.\nBaqaya baaki: {balance}\n— {company}";
+function defaults(){return{v:1,seq:0,lastAutoGen:'',lastBackup:'',lastDownload:'',
+ settings:{company:'My Internet Service',phone:'',payinfo:'JazzCash / Easypaisa: 03XX-XXXXXXX (Account Title)',billDay:1,dueDays:10,autoGen:true,nextNo:1,tplBill:TPL_BILL,tplRemind:TPL_REMIND,tplReceipt:TPL_RECEIPT,autoDownload:!isNative&&!window.showDirectoryPicker},
+ packages:[{id:uid(),name:'5 Mbps',price:1000},{id:uid(),name:'10 Mbps',price:1500},{id:uid(),name:'20 Mbps',price:2500}],
+ customers:[],bills:[]}}
+function normalize(o){const d=defaults();o=o||{};return Object.assign(d,o,{settings:Object.assign(d.settings,o.settings||{}),packages:o.packages||d.packages,customers:o.customers||[],bills:o.bills||[]})}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return normalize(JSON.parse(r))}catch(e){}return defaults()}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Storage full! Backup lo aur purana data saaf karo.')}scheduleFolder()}
+function snapshot(){try{let sn=JSON.parse(localStorage.getItem(SNAP)||'{}');const t=today();if(!sn[t]&&(S.customers.length||S.bills.length)){sn[t]=JSON.stringify(S);const ks=Object.keys(sn).sort();while(ks.length>5)delete sn[ks.shift()];try{localStorage.setItem(SNAP,JSON.stringify(sn))}catch(e){localStorage.setItem(SNAP,JSON.stringify({[t]:sn[t]}))}}}catch(e){}}
+
+/* ================= Accounting ================= */
+const cust=id=>S.customers.find(c=>c.id===id);
+const bill=id=>S.bills.find(b=>b.id===id);
+const pkgName=c=>{const p=S.packages.find(p=>p.id===c.pkgId);return p?p.name:'Internet'};
+const total=b=>(+b.fee||0)+(+b.extra||0)-(+b.discount||0);
+const paidOf=b=>sum(b.pays.map(p=>p.amount));
+const dueOf=b=>total(b)-paidOf(b);
+const billsOf=cid=>S.bills.filter(b=>b.custId===cid).sort((a,b)=>a.seq-b.seq);
+const outstanding=cid=>sum(billsOf(cid).map(dueOf));
+const prevDues=b=>sum(S.bills.filter(x=>x.custId===b.custId&&x.seq<b.seq).map(dueOf));
+const bStatus=b=>{const d=dueOf(b);return d<=0?'paid':(paidOf(b)>0?'partial':'unpaid')};
+const isOver=b=>dueOf(b)>0&&b.dueDate<today();
+const bLabel=b=>b.type==='opening'?'Purana baqaya':mLabel(b.month);
+function addBill(c,o){
+  const b=Object.assign({id:uid(),seq:++S.seq,no:'INV-'+String(S.settings.nextNo++).padStart(5,'0'),custId:c.id,month:curMonth(),type:'monthly',fee:0,extra:0,extraNote:'',discount:0,issueDate:today(),dueDate:addDays(today(),+S.settings.dueDays||10),pays:[],sent:false,sentAt:''},o);
+  S.bills.push(b);return b}
+function generateMonth(mk){
+  let n=0;
+  S.customers.forEach(c=>{
+    if(c.status!=='active')return;
+    if(c.startDate&&c.startDate.slice(0,7)>mk)return;
+    if(S.bills.some(b=>b.custId===c.id&&b.type==='monthly'&&b.month===mk))return;
+    let issue=mk+'-'+pad(Math.min(+S.settings.billDay||1,28));if(issue>today())issue=today();
+    addBill(c,{type:'monthly',month:mk,fee:+c.fee||0,issueDate:issue,dueDate:addDays(issue,+S.settings.dueDays||10)});n++});
+  save();return n}
+function missingCount(mk){return S.customers.filter(c=>c.status==='active'&&!(c.startDate&&c.startDate.slice(0,7)>mk)&&!S.bills.some(b=>b.custId===c.id&&b.type==='monthly'&&b.month===mk)).length}
+function autoRun(){
+  const st=S.settings,cm=curMonth();
+  if(st.autoGen&&S.lastAutoGen!==cm&&new Date().getDate()>=Math.min(+st.billDay||1,28)){
+    const n=generateMonth(cm);S.lastAutoGen=cm;save();
+    if(n)setTimeout(()=>toast(n+' customers ke '+mLabel(cm)+' ke bill automatically ban gaye'),400)}}
+function receivePayment(cid,amount,date,method,note){
+  let left=+amount;
+  billsOf(cid).filter(b=>dueOf(b)>0).forEach(b=>{if(left<=0)return;const x=Math.min(left,dueOf(b));b.pays.push({id:uid(),date,amount:x,method,note});left-=x});
+  if(left>0){
+    const all=billsOf(cid);
+    const tgt=all.length?all[all.length-1]:addBill(cust(cid),{type:'manual',fee:0,extraNote:'Advance'});
+    tgt.pays.push({id:uid(),date,amount:left,method,note:(note?note+' · ':'')+'Advance'})}
+  save()}
+function sumPaysIn(mk){return sum(S.bills.map(b=>sum(b.pays.filter(p=>p.date.slice(0,7)===mk).map(p=>p.amount))))}
+
+/* ================= Messages ================= */
+const fill=(t,c)=>t.replace(/\{(\w+)\}/g,(m,k)=>k in c?c[k]:m);
+function baseCtx(c){return{name:c.name,package:pkgName(c),company:S.settings.company,phone:S.settings.phone,payinfo:S.settings.payinfo}}
+function ctxBill(b){const c=cust(b.custId)||{name:'',phone:''};const prev=prevDues(b);
+  return Object.assign(baseCtx(c),{month:bLabel(b),amount:money(total(b)),prev:money(prev),total:money(dueOf(b)+prev),due:fDate(b.dueDate),billno:b.no,paid:money(paidOf(b))})}
+function ctxCust(c){const un=billsOf(c.id).filter(b=>dueOf(b)>0);const t=outstanding(c.id);
+  const months=[...new Set(un.map(bLabel))].join(', ')||mLabel(curMonth());
+  const last=un[un.length-1];
+  return Object.assign(baseCtx(c),{month:months,amount:last?money(total(last)):money(0),prev:money(0),total:money(t),due:un.length?fDate(un[0].dueDate):'-',billno:last?last.no:'-',paid:money(0),balance:money(t)})}
+function openWA(phone,msg){const p=waNum(phone);if(!p){toast('Is customer ka WhatsApp number theek nahi hai');return false}
+  window.open('https://wa.me/'+p+'?text='+encodeURIComponent(msg),'_blank');return true}
+function markSent(kind,id){
+  if(kind==='bill'){const b=bill(id);if(b){b.sent=true;b.sentAt=today()}}
+  else if(kind==='remind'){const c=cust(id);if(c){c.lastRemind=today();c.remindCount=(c.remindCount||0)+1}}
+  save();refreshPage()}
+
+/* ================= UI core ================= */
+let page='dash',F={cq:'',carea:'',cst:'active',bm:curMonth(),bst:'',bq:'',rmin:'0',rarea:'',rq:''},SEL=new Set();
+const PAGES=[['dash','📊','Dashboard'],['cust','👥','Customers'],['bills','🧾','Bills'],['remind','🔔','Reminders'],['settings','⚙️','Settings']];
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('show'),3200)}
+let modalPushed=false,ignorePop=false;
+function modal(h,wide){const m=$('#modal');m.innerHTML='<div class="mbox'+(wide?' wide':'')+'">'+h+'</div>';m.classList.add('open');if(!modalPushed){try{history.pushState({m:1},'');modalPushed=true}catch(e){}}}
+function closeModal(fromPop){$('#modal').classList.remove('open');$('#modal').innerHTML='';if(modalPushed){modalPushed=false;if(fromPop!==true){ignorePop=true;try{history.back()}catch(e){ignorePop=false}}}}
+window.addEventListener('popstate',()=>{if(ignorePop){ignorePop=false;return}if($('#modal').classList.contains('open')){modalPushed=false;closeModal(true)}});
+$('#modal').addEventListener('mousedown',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function go(p){page=p;render()}
+function render(){
+  $('#nav').innerHTML=PAGES.map(p=>`<button class="nav ${page===p[0]?'on':''}" onclick="go('${p[0]}')"><span>${p[1]}</span>${p[2]}</button>`).join('');
+  $('#sidefoot').innerHTML='Last backup:<br>'+esc(lastBackupText())+'<br><br>PrimeSoft Solutions<br>Powered by Maaz Sharafat';
+  ({dash:pgDash,cust:pgCust,bills:pgBills,remind:pgRemind,settings:pgSettings})[page]()}
+function refreshPage(){if($('#list'))drawList();else render();$('#sidefoot')&&render_side()}
+function render_side(){$('#sidefoot').innerHTML='Last backup:<br>'+esc(lastBackupText())+'<br><br>PrimeSoft Solutions<br>Powered by Maaz Sharafat'}
+function drawList(){({cust:drawCust,bills:drawBills,remind:drawRemind})[page]&&({cust:drawCust,bills:drawBills,remind:drawRemind})[page]()}
+const badge=(t,c)=>`<span class="badge b-${c}">${t}</span>`;
+const stBadge=b=>{const s=bStatus(b);return s==='paid'?badge('Paid','ok'):s==='partial'?badge('Adha','warn'):(isOver(b)?badge('Overdue','bad'):badge('Unpaid','warn'))};
+
+/* ================= Dashboard ================= */
+function pgDash(){
+  const cm=curMonth();
+  const act=S.customers.filter(c=>c.status==='active').length;
+  const billed=sum(S.bills.filter(b=>b.month===cm&&b.type!=='opening').map(total));
+  const rec=sumPaysIn(cm);
+  const pend=sum(S.customers.map(c=>Math.max(0,outstanding(c.id))));
+  const unpaidC=S.customers.filter(c=>outstanding(c.id)>0).length;
+  const overC=S.customers.filter(c=>billsOf(c.id).some(isOver)).length;
+  const miss=missingCount(cm), unsent=S.bills.filter(b=>!b.sent&&dueOf(b)>0&&b.type!=='opening').length;
+  let banners='';
+  if(S.customers.length&&miss)banners+=`<div class="banner"><span>⚠️ ${miss} active customers ke ${mLabel(cm)} ke bill abhi nahi bane.</span><span class="sp"></span><button class="btn pri sm" onclick="F.bm='${cm}';genNow()">Abhi banao</button></div>`;
+  if(unsent)banners+=`<div class="banner info"><span>📨 ${unsent} bills abhi WhatsApp par nahi bheje.</span><span class="sp"></span><button class="btn wa sm" onclick="queueUnsent()">Sab bhejo</button></div>`;
+  if(deferredInstall)banners+=`<div class="banner info"><span>📲 NetBill ko phone par app ki tarah install karo.</span><span class="sp"></span><button class="btn pri sm" onclick="installApp()">Install</button></div>`;
+  banners+=backupBanner();
+  const months=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);months.push(iso(d).slice(0,7))}
+  const data=months.map(m=>({m,b:sum(S.bills.filter(x=>x.month===m&&x.type!=='opening').map(total)),r:sumPaysIn(m)}));
+  const mx=Math.max(1,...data.map(d=>Math.max(d.b,d.r)));
+  const chart=data.map(d=>`<div class="col"><div class="bars" title="Bill ${money(d.b)} / Wasool ${money(d.r)}"><div style="height:${d.b/mx*100}%;background:#9db8ee"></div><div style="height:${d.r/mx*100}%;background:#1fa855"></div></div><div class="l">${mShort(d.m)}</div></div>`).join('');
+  const top=S.customers.map(c=>({c,o:outstanding(c.id)})).filter(x=>x.o>0).sort((a,b)=>b.o-a.o).slice(0,8);
+  $('#main').innerHTML=`<div class="head"><h1>Dashboard</h1><span class="sub">${mLabel(cm)}</span></div>${banners}
+  <div class="cards">
+   <div class="card"><div class="k">Active customers</div><div class="v">${act}</div></div>
+   <div class="card"><div class="k">Is mahine ka bill</div><div class="v">${money(billed)}</div></div>
+   <div class="card"><div class="k">Is mahine wasool</div><div class="v ok">${money(rec)}</div></div>
+   <div class="card"><div class="k">Kul baqaya</div><div class="v bad">${money(pend)}</div><div class="sub">${unpaidC} customers</div></div>
+   <div class="card"><div class="k">Overdue customers</div><div class="v">${overC}</div></div>
+  </div>
+  <div class="panel"><h2>Pichle 6 mahine</h2><div class="chart">${chart}</div><div class="legend"><span><i style="background:#9db8ee"></i>Bill</span><span><i style="background:#1fa855"></i>Wasool</span></div></div>
+  <div class="panel"><h2>Sab se ziada baqaya</h2>${top.length?`<div class="tw"><table>${top.map(x=>`<tr><td><b>${esc(x.c.name)}</b><div class="sub">${esc(x.c.area||'')}</div></td><td class="r bad">${money(x.o)}</td><td class="act"><button class="btn sm" onclick="sendMsg('remind','${x.c.id}')">🔔 Reminder</button><button class="btn sm pri" onclick="payModal('${x.c.id}')">Payment</button></td></tr>`).join('')}</table></div>`:'<div class="empty">Koi baqaya nahi 🎉</div>'}</div>`;
+  if(!S.customers.length)$('#main').insertAdjacentHTML('beforeend',`<div class="banner info"><span>Shuru karne ke liye pehle customers add karo.</span><span class="sp"></span><button class="btn pri sm" onclick="go('cust')">Customers par jao</button></div>`)}
+
+/* ================= Customers ================= */
+function pgCust(){
+  const areas=[...new Set(S.customers.map(c=>c.area).filter(Boolean))].sort();
+  $('#main').innerHTML=`<div class="head"><h1>Customers</h1><button class="btn" onclick="bulkAdd()">📋 Bulk add</button><button class="btn pri" onclick="editCust()">+ Naya customer</button></div>
+  <div class="bar"><input type="text" placeholder="Naam / number / area dhoondo" value="${esc(F.cq)}" oninput="F.cq=this.value;drawList()">
+  <select onchange="F.carea=this.value;drawList()"><option value="">Sab areas</option>${areas.map(a=>`<option ${F.carea===a?'selected':''}>${esc(a)}</option>`).join('')}</select>
+  <select onchange="F.cst=this.value;drawList()">${[['active','Active'],['inactive','Inactive'],['all','Sab'],['due','Baqaya wale']].map(o=>`<option value="${o[0]}" ${F.cst===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div><div id="list"></div>`;
+  drawCust()}
+function drawCust(){
+  const q=F.cq.toLowerCase();
+  const rows=S.customers.filter(c=>(!q||(c.name+' '+c.phone+' '+(c.area||'')).toLowerCase().includes(q))&&(!F.carea||c.area===F.carea)&&(F.cst==='all'||(F.cst==='due'?outstanding(c.id)>0:c.status===F.cst))).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#list').innerHTML=rows.length?`<div class="tw"><table><tr><th>Customer</th><th>Area</th><th>Package</th><th class="r">Baqaya</th><th>Status</th><th></th></tr>${rows.map(c=>{const o=outstanding(c.id);return`<tr><td><b>${esc(c.name)}</b><div class="sub">${esc(c.phone)}${waNum(c.phone)?'':' ⚠️ number check karo'}</div></td><td data-l="Area">${esc(c.area||'-')}</td><td data-l="Package">${esc(pkgName(c))} · ${money(c.fee)}</td><td data-l="Baqaya" class="r ${o>0?'bad':'ok'}">${money(o)}</td><td data-l="Status">${c.status==='active'?badge('Active','ok'):badge('Inactive','gray')}</td><td class="act"><button class="btn sm pri" onclick="payModal('${c.id}')">Payment</button><button class="btn sm" onclick="stmt('${c.id}')">Hisab</button><button class="btn sm" onclick="editCust('${c.id}')">Edit</button></td></tr>`}).join('')}</table></div><div class="sub" style="margin-top:8px">${rows.length} customers</div>`:'<div class="empty">Koi customer nahi mila.</div>'}
+function pkgOpts(sel){return S.packages.map(p=>`<option value="${p.id}" ${p.id===sel?'selected':''}>${esc(p.name)} - ${money(p.price)}</option>`).join('')+`<option value="" ${!sel?'selected':''}>Custom</option>`}
+function pkgPick(){const p=S.packages.find(x=>x.id===$('#f_pkg').value);if(p)$('#f_fee').value=p.price}
+function editCust(id){
+  const f=S.packages[0];
+  const c=id?cust(id):{name:'',phone:'',area:'',address:'',pkgId:f?f.id:'',fee:f?f.price:0,startDate:today(),status:'active',note:''};
+  modal(`<h3>${id?'Customer edit karo':'Naya customer'}</h3><div class="form">
+  <label>Naam<input id="f_name" value="${esc(c.name)}"></label>
+  <label>WhatsApp number<input id="f_phone" value="${esc(c.phone)}" placeholder="03001234567"></label>
+  <label>Area / Mohalla<input id="f_area" value="${esc(c.area||'')}"></label>
+  <label>Pata<input id="f_addr" value="${esc(c.address||'')}"></label>
+  <label>Package<select id="f_pkg" onchange="pkgPick()">${pkgOpts(c.pkgId)}</select></label>
+  <label>Mahana fee (Rs)<input id="f_fee" type="number" min="0" value="${c.fee}"></label>
+  <label>Connection ki tareekh<input id="f_start" type="date" value="${c.startDate||''}"></label>
+  <label>Status<select id="f_st"><option value="active" ${c.status==='active'?'selected':''}>Active</option><option value="inactive" ${c.status!=='active'?'selected':''}>Inactive (bill nahi banega)</option></select></label>
+  ${id?'':'<label>Purana baqaya (agar hai)<input id="f_open" type="number" min="0" value="0"></label>'}
+  <label class="${id?'full':''}">Note<input id="f_note" value="${esc(c.note||'')}"></label></div>
+  <div class="mfoot">${id?`<button class="btn danger" onclick="delCust('${id}')">Delete</button>`:''}<span class="sp"></span><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveCust('${id||''}')">Save</button></div>`);
+  setTimeout(()=>$('#f_name')&&$('#f_name').focus(),50)}
+function saveCust(id){
+  const name=$('#f_name').value.trim(),phone=$('#f_phone').value.trim();
+  if(!name){toast('Naam likho');return}
+  if(phone&&!waNum(phone)){if(!confirm('Number theek nahi lag raha (WhatsApp nahi chalega). Phir bhi save karo?'))return}
+  const d={name,phone,area:$('#f_area').value.trim(),address:$('#f_addr').value.trim(),pkgId:$('#f_pkg').value,fee:+$('#f_fee').value||0,startDate:$('#f_start').value,status:$('#f_st').value,note:$('#f_note').value.trim()};
+  if(id)Object.assign(cust(id),d);
+  else{const c=Object.assign({id:uid()},d);S.customers.push(c);const o=+($('#f_open')?$('#f_open').value:0)||0;if(o>0)addBill(c,{type:'opening',month:(d.startDate||today()).slice(0,7),fee:o,extraNote:'Purana baqaya',dueDate:today()})}
+  save();closeModal();render();toast('Save ho gaya')}
+function delCust(id){if(!confirm('Customer aur uske saare bills/payments delete ho jayenge. Pakka?'))return;S.customers=S.customers.filter(c=>c.id!==id);S.bills=S.bills.filter(b=>b.custId!==id);save();closeModal();render()}
+function bulkAdd(){
+  modal(`<h3>Bulk add customers</h3><p class="hint">Har line mein ek customer: <b>Naam, Number, Area, Fee</b> (Area aur Fee optional). Excel se copy-paste bhi chalega.</p>
+  <textarea id="bulk" class="msg" placeholder="Ali Khan, 03001234567, Model Town, 1500&#10;Usman, 03211234567, Satellite Town"></textarea>
+  <div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="doBulk()">Add karo</button></div>`)}
+function doBulk(){
+  const f=S.packages[0];let n=0;
+  $('#bulk').value.split('\n').forEach(l=>{const p=l.split(/[,\t]/).map(x=>x.trim());if(!p[0])return;
+    S.customers.push({id:uid(),name:p[0],phone:p[1]||'',area:p[2]||'',address:'',pkgId:f&&!p[3]?f.id:'',fee:+p[3]||(f?f.price:0),startDate:today(),status:'active',note:''});n++});
+  save();closeModal();render();toast(n+' customers add ho gaye')}
+function stmt(id){
+  const c=cust(id),bs=billsOf(id).reverse(),o=outstanding(id);
+  const pays=[];bs.forEach(b=>b.pays.forEach(p=>pays.push({b,p})));pays.sort((a,b)=>b.p.date.localeCompare(a.p.date));
+  modal(`<h3>${esc(c.name)} ka hisab</h3><div class="sub" style="margin-bottom:10px">${esc(c.phone)} · ${esc(c.area||'')} · ${esc(pkgName(c))} (${money(c.fee)}/mahina)</div>
+  <div class="cards"><div class="card"><div class="k">Baqaya</div><div class="v ${o>0?'bad':'ok'}">${money(o)}</div></div></div>
+  <h2 style="font-size:14px">Bills</h2>${bs.length?`<div class="tw"><table><tr><th>Mahina</th><th class="r">Bill</th><th class="r">Paid</th><th class="r">Baqaya</th><th></th></tr>${bs.map(b=>`<tr><td>${bLabel(b)}<div class="sub">${b.no}</div></td><td data-l="Bill" class="r">${money(total(b))}</td><td data-l="Paid" class="r">${money(paidOf(b))}</td><td data-l="Baqaya" class="r">${money(dueOf(b))}</td><td data-l="Status">${stBadge(b)}</td></tr>`).join('')}</table></div>`:'<div class="sub">Abhi koi bill nahi</div>'}
+  <h2 style="font-size:14px;margin-top:14px">Payments</h2>${pays.length?`<div class="tw"><table>${pays.map(x=>`<tr><td>${fDate(x.p.date)}</td><td>${esc(x.p.method||'')}<div class="sub">${esc(x.p.note||'')}</div></td><td class="r">${money(x.p.amount)}</td><td class="act"><button class="btn sm danger" title="Delete payment" onclick="delPay('${x.b.id}','${x.p.id}','${id}')">✕</button></td></tr>`).join('')}</table></div>`:'<div class="sub">Abhi koi payment nahi</div>'}
+  <div class="mfoot"><button class="btn" onclick="sendMsg('remind','${id}')">🔔 Reminder</button><span class="sp"></span><button class="btn" onclick="closeModal()">Band</button><button class="btn pri" onclick="payModal('${id}')">Payment lo</button></div>`,true)}
+function delPay(bid,pid,cid){if(!confirm('Ye payment delete karo?'))return;const b=bill(bid);b.pays=b.pays.filter(p=>p.id!==pid);save();stmt(cid);refreshPage()}
+
+/* ================= Payments ================= */
+function payModal(cid){
+  const c=cust(cid),o=outstanding(cid);
+  modal(`<h3>Payment: ${esc(c.name)}</h3><div class="sub" style="margin-bottom:10px">Baqaya: <b>${money(o)}</b> (payment sab se purane bill se adjust hogi)</div>
+  <div class="form"><label>Amount (Rs)<input id="p_amt" type="number" min="1" value="${o>0?o:c.fee}"></label>
+  <label>Tareekh<input id="p_date" type="date" value="${today()}"></label>
+  <label>Tareeqa<select id="p_m"><option>Cash</option><option>JazzCash</option><option>Easypaisa</option><option>Bank</option><option>Other</option></select></label>
+  <label>Note<input id="p_note"></label>
+  <label class="full chk" style="flex-direction:row"><input type="checkbox" id="p_wa" ${waNum(c.phone)?'checked':''}> WhatsApp par receipt bhejo</label></div>
+  <div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="savePay('${cid}')">Payment save karo</button></div>`)}
+function savePay(cid){
+  const amt=+$('#p_amt').value;if(!(amt>0)){toast('Amount likho');return}
+  receivePayment(cid,amt,$('#p_date').value||today(),$('#p_m').value,$('#p_note').value.trim());
+  const wantWA=$('#p_wa').checked;closeModal();render();toast('Payment save ho gayi');
+  if(wantWA)sendMsg('receipt',cid,amt)}
+
+/* ================= Bills ================= */
+function monthList(){const s=new Set([curMonth(),F.bm]);S.bills.forEach(b=>s.add(b.month));return[...s].sort().reverse()}
+function pgBills(){
+  $('#main').innerHTML=`<div class="head"><h1>Bills</h1><button class="btn" onclick="manualBill()">+ Manual bill</button><button class="btn pri" onclick="genNow()">⚡ Is mahine ke bill banao</button></div>
+  <div class="bar"><select onchange="F.bm=this.value;render()">${monthList().map(m=>`<option value="${m}" ${F.bm===m?'selected':''}>${mLabel(m)}</option>`).join('')}</select>
+  <select onchange="F.bst=this.value;drawList()">${[['','Sab'],['unpaid','Unpaid/Adha'],['paid','Paid'],['unsent','WhatsApp nahi gaya']].map(o=>`<option value="${o[0]}" ${F.bst===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+  <input type="text" placeholder="Customer dhoondo" value="${esc(F.bq)}" oninput="F.bq=this.value;drawList()">
+  <button class="btn wa" onclick="queueUnsent(F.bm)">📨 Unsent bills WhatsApp par bhejo</button></div><div id="list"></div>`;
+  drawBills()}
+function monthBills(){const q=F.bq.toLowerCase();return S.bills.filter(b=>b.month===F.bm).filter(b=>{const c=cust(b.custId);if(!c)return false;
+  if(q&&!(c.name+' '+c.phone).toLowerCase().includes(q))return false;
+  if(F.bst==='paid')return bStatus(b)==='paid';if(F.bst==='unpaid')return bStatus(b)!=='paid';if(F.bst==='unsent')return!b.sent&&dueOf(b)>0;return true}).sort((a,b)=>cust(a.custId).name.localeCompare(cust(b.custId).name))}
+function drawBills(){
+  const rows=monthBills(),all=S.bills.filter(b=>b.month===F.bm);
+  $('#list').innerHTML=rows.length?`<div class="tw"><table><tr><th>Customer</th><th class="r">Bill</th><th class="r">Paid</th><th class="r">Baqaya</th><th>Status</th><th></th></tr>${rows.map(b=>{const c=cust(b.custId);return`<tr><td><b>${esc(c.name)}</b><div class="sub">${b.no}${b.type==='opening'?' · Purana':''} · Due ${fDate(b.dueDate)}</div></td><td data-l="Bill" class="r">${money(total(b))}</td><td data-l="Paid" class="r">${money(paidOf(b))}</td><td data-l="Baqaya" class="r">${money(dueOf(b))}</td><td data-l="Status">${stBadge(b)}${b.sent?' <span title="WhatsApp bheja: '+fDate(b.sentAt)+'">✓</span>':''}</td><td class="act"><button class="btn sm wa" onclick="sendMsg('bill','${b.id}')">WhatsApp</button>${isNative?'':`<button class="btn sm" onclick="printBill('${b.id}')">🖨</button>`}<button class="btn sm pri" onclick="payModal('${c.id}')">Payment</button><button class="btn sm" onclick="editBill('${b.id}')">Edit</button></td></tr>`}).join('')}</table></div>
+  <div class="sub" style="margin-top:8px">${rows.length} bills · Total ${money(sum(rows.map(total)))} · Wasool ${money(sum(rows.map(paidOf)))}</div>`:`<div class="empty">${all.length?'Is filter mein koi bill nahi.':mLabel(F.bm)+' ke bill abhi nahi bane. Upar "Is mahine ke bill banao" dabao.'}</div>`}
+function genNow(){const n=generateMonth(F.bm);if(page!=='bills')page='bills';render();toast(n?n+' bills ban gaye ('+mLabel(F.bm)+')':'Sab active customers ke bill pehle se bane hue hain')}
+function manualBill(){
+  if(!S.customers.length){toast('Pehle customer add karo');return}
+  modal(`<h3>Manual bill (${mLabel(F.bm)})</h3><div class="form">
+  <label class="full">Customer<select id="m_c">${S.customers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></label>
+  <label>Amount (Rs)<input id="m_amt" type="number" min="0"></label><label>Wajah / Detail<input id="m_note" placeholder="Installation, router..."></label></div>
+  <div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveManual()">Bill banao</button></div>`)}
+function saveManual(){const a=+$('#m_amt').value;if(!(a>0)){toast('Amount likho');return}
+  addBill(cust($('#m_c').value),{type:'manual',month:F.bm,fee:a,extraNote:$('#m_note').value.trim()});save();closeModal();render()}
+function editBill(id){const b=bill(id),c=cust(b.custId);
+  modal(`<h3>${esc(c.name)} - ${bLabel(b)}</h3><div class="sub" style="margin-bottom:10px">${b.no}</div><div class="form">
+  <label>Fee<input id="e_fee" type="number" value="${b.fee}"></label><label>Extra charges<input id="e_extra" type="number" value="${b.extra||0}"></label>
+  <label>Discount<input id="e_disc" type="number" value="${b.discount||0}"></label><label>Aakhri tareekh<input id="e_due" type="date" value="${b.dueDate}"></label>
+  <label class="full">Detail / note<input id="e_note" value="${esc(b.extraNote||'')}"></label></div>
+  <div class="mfoot"><button class="btn danger" onclick="delBill('${id}')">Delete bill</button><span class="sp"></span><button class="btn" onclick="closeModal()">Cancel</button><button class="btn pri" onclick="saveBill('${id}')">Save</button></div>`)}
+function saveBill(id){const b=bill(id);b.fee=+$('#e_fee').value||0;b.extra=+$('#e_extra').value||0;b.discount=+$('#e_disc').value||0;b.dueDate=$('#e_due').value||b.dueDate;b.extraNote=$('#e_note').value.trim();save();closeModal();refreshPage()}
+function delBill(id){if(!confirm('Ye bill (aur is par ki payments) delete karo?'))return;S.bills=S.bills.filter(b=>b.id!==id);save();closeModal();refreshPage()}
+function printBill(id){
+  const b=bill(id),c=cust(b.custId),prev=prevDues(b),st=S.settings;
+  $('#printArea').innerHTML=`<div class="inv"><h2>${esc(st.company)}</h2><div>${esc(st.phone)}</div><hr>
+  <table style="border:0"><tr><td style="border:0"><b>Bill No:</b> ${b.no}<br><b>Mahina:</b> ${bLabel(b)}<br><b>Tareekh:</b> ${fDate(b.issueDate)}<br><b>Aakhri tareekh:</b> ${fDate(b.dueDate)}</td>
+  <td style="border:0"><b>${esc(c.name)}</b><br>${esc(c.phone)}<br>${esc(c.address||c.area||'')}<br>Package: ${esc(pkgName(c))}</td></tr></table>
+  <table><tr><th>Detail</th><th style="text-align:right">Amount</th></tr>
+  <tr><td>${b.type==='monthly'?'Internet mahana fee ('+esc(pkgName(c))+')':esc(b.extraNote||'Charges')}</td><td style="text-align:right">${money(b.fee)}</td></tr>
+  ${b.extra?`<tr><td>Extra: ${esc(b.extraNote||'')}</td><td style="text-align:right">${money(b.extra)}</td></tr>`:''}
+  ${b.discount?`<tr><td>Discount</td><td style="text-align:right">-${money(b.discount)}</td></tr>`:''}
+  <tr><td>Is bill ka total</td><td style="text-align:right">${money(total(b))}</td></tr>
+  <tr><td>Paid</td><td style="text-align:right">-${money(paidOf(b))}</td></tr>
+  <tr><td>Pichla baqaya</td><td style="text-align:right">${money(prev)}</td></tr>
+  <tr class="tot"><td>Kul adaigi</td><td style="text-align:right">${money(dueOf(b)+prev)}</td></tr></table>
+  <div style="white-space:pre-line;font-size:13px">${esc(st.payinfo)}</div><p style="font-size:12px;margin-top:20px">Shukriya!</p></div>`;
+  window.print()}
+
+/* ================= Send / Queue ================= */
+let PEND=null;
+function sendMsg(kind,id,amt){
+  let c,msg;
+  if(kind==='bill'){const b=bill(id);c=cust(b.custId);msg=fill(S.settings.tplBill,ctxBill(b))}
+  else if(kind==='remind'){c=cust(id);msg=fill(S.settings.tplRemind,ctxCust(c))}
+  else{c=cust(id);const x=ctxCust(c);x.paid=money(amt);msg=fill(S.settings.tplReceipt,x)}
+  PEND={kind,id};
+  modal(`<h3>WhatsApp: ${esc(c.name)}</h3><div class="sub" style="margin-bottom:8px">${esc(c.phone)} ${waNum(c.phone)?'':'<span class="bad">⚠️ number theek nahi</span>'}</div>
+  <textarea id="msgbox" class="msg">${esc(msg)}</textarea><div class="hint">Message bhejne se pehle yahan edit kar sakte ho.</div>
+  <div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Cancel</button><button class="btn wa" onclick="doSend('${c.id}')">WhatsApp kholo</button></div>`)}
+function doSend(cid){const c=cust(cid);if(openWA(c.phone,$('#msgbox').value)){if(PEND.kind!=='receipt')markSent(PEND.kind,PEND.id);closeModal()}}
+let Q=null;
+function queueUnsent(mk){const ids=S.bills.filter(b=>(!mk||b.month===mk)&&!b.sent&&dueOf(b)>0&&b.type!=='opening'&&cust(b.custId)).map(b=>b.id);if(!ids.length){toast('Koi unsent bill nahi');return}openQueue('bill',ids)}
+function openQueue(kind,ids){Q={kind,items:ids.map(id=>({id,done:false}))};drawQueue()}
+function qInfo(it){if(Q.kind==='bill'){const b=bill(it.id);const c=cust(b.custId);return{c,msg:fill(S.settings.tplBill,ctxBill(b)),sub:bLabel(b)+' · '+money(dueOf(b)+prevDues(b))}}
+  const c=cust(it.id);return{c,msg:fill(S.settings.tplRemind,ctxCust(c)),sub:'Baqaya '+money(outstanding(c.id))}}
+function drawQueue(){
+  const done=Q.items.filter(i=>i.done).length;
+  modal(`<h3>${Q.kind==='bill'?'Bills':'Reminders'} WhatsApp par bhejo</h3>
+  <div class="banner info"><span>WhatsApp har message ke liye khud khulta hai. <b>"Agla bhejo"</b> dabao, WhatsApp mein Send dabao, wapas aa kar phir "Agla bhejo". (${done}/${Q.items.length} ho chuke)</span></div>
+  <div class="tw" style="max-height:340px;overflow:auto"><table>${Q.items.map((it,i)=>{const x=qInfo(it);const ok=!!waNum(x.c.phone);return`<tr><td><b>${esc(x.c.name)}</b><div class="sub">${esc(x.c.phone)} · ${esc(x.sub)}</div></td><td class="act">${it.done?badge('Bhej diya','ok'):!ok?badge('Number galat','bad'):`<button class="btn sm wa" onclick="qSend(${i})">Bhejo</button>`}</td></tr>`}).join('')}</table></div>
+  <div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Band karo</button><button class="btn wa" onclick="qNext()">▶ Agla bhejo</button></div>`,true)}
+function qSend(i){const it=Q.items[i],x=qInfo(it);if(!openWA(x.c.phone,x.msg))return;it.done=true;markSent(Q.kind,it.id);drawQueue()}
+function qNext(){const i=Q.items.findIndex(it=>!it.done&&waNum(qInfo(it).c.phone));if(i<0){toast('Sab ho gaya ✅');return}qSend(i)}
+
+/* ================= Reminders ================= */
+function pgRemind(){
+  const areas=[...new Set(S.customers.map(c=>c.area).filter(Boolean))].sort();
+  $('#main').innerHTML=`<div class="head"><h1>Payment Reminders</h1></div><div class="bar">
+  <select onchange="F.rmin=this.value;SEL.clear();drawList()">${[['0','Sab baqaya wale'],['od','Sirf overdue'],['7','7+ din late'],['15','15+ din late'],['30','30+ din late']].map(o=>`<option value="${o[0]}" ${F.rmin===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>
+  <select onchange="F.rarea=this.value;SEL.clear();drawList()"><option value="">Sab areas</option>${areas.map(a=>`<option ${F.rarea===a?'selected':''}>${esc(a)}</option>`).join('')}</select>
+  <input type="text" placeholder="Dhoondo" value="${esc(F.rq)}" oninput="F.rq=this.value;drawList()"></div>
+  <div class="bar"><button class="btn wa" onclick="remindAll()">📨 Sab ko reminder bhejo</button><button class="btn wa" onclick="remindSel()">Selected ko bhejo (<span id="selN">0</span>)</button></div><div id="list"></div>`;
+  drawRemind()}
+function remList(){const q=F.rq.toLowerCase();
+  return S.customers.map(c=>{const un=billsOf(c.id).filter(b=>dueOf(b)>0);const od=un.length?Math.max(0,diffDays(today(),un[0].dueDate)):0;return{c,o:outstanding(c.id),od,due:un.length?un[0].dueDate:''}})
+  .filter(x=>x.o>0&&(!F.rarea||x.c.area===F.rarea)&&(!q||(x.c.name+x.c.phone).toLowerCase().includes(q))&&(F.rmin==='0'||(F.rmin==='od'?x.od>0:x.od>=+F.rmin)))
+  .sort((a,b)=>b.od-a.od||b.o-a.o)}
+function drawRemind(){
+  const rows=remList();
+  $('#list').innerHTML=rows.length?`<div class="tw"><table><tr><th><input type="checkbox" onchange="selAll(this.checked)"></th><th>Customer</th><th class="r">Baqaya</th><th>Aakhri tareekh</th><th>Aakhri reminder</th><th></th></tr>${rows.map(x=>`<tr><td><input type="checkbox" ${SEL.has(x.c.id)?'checked':''} onchange="selOne('${x.c.id}',this.checked)"></td><td><b>${esc(x.c.name)}</b><div class="sub">${esc(x.c.phone)} · ${esc(x.c.area||'')}</div></td><td data-l="Baqaya" class="r bad">${money(x.o)}</td><td data-l="Aakhri tareekh">${fDate(x.due)}${x.od>0?`<div class="sub bad">${x.od} din late</div>`:''}</td><td data-l="Aakhri reminder">${x.c.lastRemind?fDate(x.c.lastRemind)+'<div class="sub">'+(x.c.remindCount||1)+' baar</div>':'<span class="sub">kabhi nahi</span>'}</td><td class="act"><button class="btn sm wa" onclick="sendMsg('remind','${x.c.id}')">Reminder</button><button class="btn sm pri" onclick="payModal('${x.c.id}')">Payment</button></td></tr>`).join('')}</table></div><div class="sub" style="margin-top:8px">${rows.length} customers · Baqaya ${money(sum(rows.map(x=>x.o)))}</div>`:'<div class="empty">Is filter mein koi baqaya nahi 🎉</div>';
+  updSel()}
+function updSel(){const e=$('#selN');if(e)e.textContent=SEL.size}
+function selAll(on){remList().forEach(x=>on?SEL.add(x.c.id):SEL.delete(x.c.id));drawRemind()}
+function selOne(id,on){on?SEL.add(id):SEL.delete(id);updSel()}
+function remindAll(){const r=remList();if(!r.length){toast('Koi customer nahi');return}openQueue('remind',r.map(x=>x.c.id))}
+function remindSel(){const ids=remList().filter(x=>SEL.has(x.c.id)).map(x=>x.c.id);if(!ids.length){toast('Pehle customers select karo');return}openQueue('remind',ids)}
+
+/* ================= Settings & Backup ================= */
+function setS(k,v,num){S.settings[k]=num?(+v||0):v;save()}
+function pkgSet(id,k,v){const p=S.packages.find(x=>x.id===id);p[k]=k==='price'?(+v||0):v;save()}
+function pkgAdd(){S.packages.push({id:uid(),name:'Naya package',price:1000});save();render()}
+function pkgDel(id){if(!confirm('Package delete karo? (customers ki fee wahi rahegi)'))return;S.packages=S.packages.filter(p=>p.id!==id);save();render()}
+function tplReset(k,v){S.settings[k]=v;save();render()}
+function pgSettings(){
+  const st=S.settings;
+  const ph='<code class="ph">{name}</code> <code class="ph">{month}</code> <code class="ph">{amount}</code> <code class="ph">{prev}</code> <code class="ph">{total}</code> <code class="ph">{due}</code> <code class="ph">{billno}</code> <code class="ph">{package}</code> <code class="ph">{company}</code> <code class="ph">{payinfo}</code> <code class="ph">{paid}</code> <code class="ph">{balance}</code>';
+  $('#main').innerHTML=`<div class="head"><h1>Settings</h1></div><div class="set">
+  <div class="panel"><h2>Company</h2>
+   <label>Company ka naam</label><input value="${esc(st.company)}" onchange="setS('company',this.value)">
+   <label>Phone</label><input value="${esc(st.phone)}" onchange="setS('phone',this.value)">
+   <label>Payment ki details (bill mein likhi jayegi)</label><textarea rows="3" onchange="setS('payinfo',this.value)">${esc(st.payinfo)}</textarea></div>
+  <div class="panel"><h2>Auto billing</h2>
+   <label class="chk"><input type="checkbox" ${st.autoGen?'checked':''} onchange="setS('autoGen',this.checked)"> Har mahine bill khud ban jaye (app kholne par)</label>
+   <div class="row"><div><label>Bill banne ki tareekh (har mahine)</label><input type="number" min="1" max="28" value="${st.billDay}" onchange="setS('billDay',this.value,1)"></div>
+   <div><label>Adaigi ke liye din</label><input type="number" min="1" max="60" value="${st.dueDays}" onchange="setS('dueDays',this.value,1)"></div></div>
+   <p class="hint">Note: ye app computer par chalti hai, is liye bill us din ban jata hai jab app (is page) ko khola jaye - ya us tareekh ke baad pehli dafa kholne par.</p></div>
+  <div class="panel"><h2>Packages</h2>${S.packages.map(p=>`<div class="row" style="grid-template-columns:1fr 140px auto;margin-bottom:8px"><input value="${esc(p.name)}" onchange="pkgSet('${p.id}','name',this.value)"><input type="number" value="${p.price}" onchange="pkgSet('${p.id}','price',this.value)"><button class="btn danger sm" onclick="pkgDel('${p.id}')">✕</button></div>`).join('')}<button class="btn" onclick="pkgAdd()">+ Package</button>
+   <p class="hint">Package ki price badalne se purane customers ki fee nahi badalti. Unki fee customer edit mein badlo.</p></div>
+  <div class="panel"><h2>WhatsApp messages</h2><p class="hint">Variables: ${ph}</p>
+   <label>Bill message</label><textarea rows="10" onchange="setS('tplBill',this.value)">${esc(st.tplBill)}</textarea><button class="btn sm" onclick="tplReset('tplBill',TPL_BILL)">Default</button>
+   <label>Reminder message</label><textarea rows="8" onchange="setS('tplRemind',this.value)">${esc(st.tplRemind)}</textarea><button class="btn sm" onclick="tplReset('tplRemind',TPL_REMIND)">Default</button>
+   <label>Payment receipt message</label><textarea rows="4" onchange="setS('tplReceipt',this.value)">${esc(st.tplReceipt)}</textarea><button class="btn sm" onclick="tplReset('tplReceipt',TPL_RECEIPT)">Default</button></div>
+  <div class="panel"><h2>Auto Backup</h2><div id="bkbox"></div></div>
+  <div class="panel"><h2>Export</h2><button class="btn" onclick="csvCust()">Customers + baqaya (CSV)</button> <button class="btn" onclick="csvBills()">Saare bills (CSV)</button></div>
+  <div class="hint" style="text-align:center;padding:6px 0 14px">NetBill v${APP_VER} &middot; PrimeSoft Solutions &middot; Powered by Maaz Sharafat</div></div>`;
+  drawBackup()}
+
+/* ---- backup ---- */
+let dirHandle=null,folderState=window.showDirectoryPicker?'none':'unsupported',folderTimer;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('netbill',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbSet(k,v){const d=await idb();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}
+async function idbGet(k){const d=await idb();return new Promise((res,rej)=>{const r=d.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function initFolder(){if(!window.showDirectoryPicker)return;try{dirHandle=await idbGet('dir');if(dirHandle){const p=await dirHandle.queryPermission({mode:'readwrite'});folderState=p==='granted'?'ok':'need'}}catch(e){}}
+async function pickFolder(){try{dirHandle=await showDirectoryPicker({mode:'readwrite'});await idbSet('dir',dirHandle);folderState='ok';const ok=await writeFolder();render();toast(ok?'Backup folder set. Ab har tabdeeli par khud backup hoga ✅':'Folder mein likh nahi saka - koi aur folder chuno')}catch(e){if(e.name!=='AbortError')toast('Folder nahi chun saka: '+e.message)}}
+async function regrant(){try{if((await dirHandle.requestPermission({mode:'readwrite'}))==='granted'){folderState='ok';await writeFolder();render()}}catch(e){toast('Permission nahi mili')}}
+async function writeFolder(){
+  if(!dirHandle||folderState!=='ok')return false;
+  try{const fh=await dirHandle.getFileHandle('NetBill-backup-'+today()+'.json',{create:true});const w=await fh.createWritable();await w.write(JSON.stringify(S));await w.close();
+    S.lastBackup=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(S));
+    const names=[];for await(const e of dirHandle.entries()){if(/^NetBill-backup-\d{4}-\d{2}-\d{2}\.json$/.test(e[0]))names.push(e[0])}
+    names.sort();while(names.length>30)await dirHandle.removeEntry(names.shift());
+    if($('#sidefoot'))render_side();return true}
+  catch(e){folderState='need';return false}}
+function scheduleFolder(){if(folderState!=='ok')return;clearTimeout(folderTimer);folderTimer=setTimeout(writeFolder,2500)}
+async function nativeSave(name,text){
+  try{const P=Capacitor.Plugins;
+    const r=await P.Filesystem.writeFile({path:name,data:text,directory:'CACHE',encoding:'utf8'});
+    await P.Share.share({title:name,files:[r.uri],dialogTitle:'File kahan bhejni hai?'})}
+  catch(e){if(!/cancel/i.test(String((e&&e.message)||e)))toast('File share nahi ho saki: '+((e&&e.message)||e))}}
+function dl(name,text,type){if(isNative){nativeSave(name,text);return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function downloadBackup(){dl('NetBill-backup-'+today()+'.json',JSON.stringify(S));S.lastBackup=new Date().toISOString();S.lastDownload=today();save();render_side&&render_side();if(page==='settings')drawBackup()}
+async function shareBackup(){
+  if(isNative){downloadBackup();return}
+  const name='NetBill-backup-'+today()+'.json';
+  try{const file=new File([JSON.stringify(S)],name,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'NetBill backup'});S.lastBackup=new Date().toISOString();save();render_side();drawBackup();return}}
+  catch(e){if(e&&e.name==='AbortError')return}
+  downloadBackup()}
+function importBackup(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!Array.isArray(o.customers)||!Array.isArray(o.bills))throw 0;if(!confirm('Maujooda data ki jagah is backup ('+o.customers.length+' customers, '+o.bills.length+' bills) ka data aa jayega. Pakka?'))return;S=normalize(o);save();render();toast('Backup restore ho gaya ✅')}catch(e){toast('Ye sahi backup file nahi hai')}};r.readAsText(f);inp.value=''}
+function restoreSnap(d){try{const sn=JSON.parse(localStorage.getItem(SNAP)||'{}');if(!sn[d]||!confirm(fDate(d)+' subah ka data restore karo? Maujooda data replace ho jayega.'))return;S=normalize(JSON.parse(sn[d]));save();render();toast('Restore ho gaya')}catch(e){toast('Restore nahi ho saka')}}
+function lastBackupText(){return S.lastBackup?new Date(S.lastBackup).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'abhi tak nahi'}
+function backupBanner(){
+  if(!S.customers.length)return'';
+  if(folderState==='need')return`<div class="banner"><span>💾 Auto backup ko dobara permission chahiye (browser restart ke baad ye normal hai).</span><span class="sp"></span><button class="btn pri sm" onclick="regrant()">Permission do</button></div>`;
+  const old=!S.lastBackup||diffDays(today(),S.lastBackup.slice(0,10))>=3;
+  if(folderState!=='ok'&&old)return`<div class="banner"><span>💾 Backup purana hai (${esc(lastBackupText())}). Data safe rakhne ke liye ${isNative?'backup bhej do.':'auto backup on karo.'}</span><span class="sp"></span><button class="btn pri sm" onclick="${isNative?'shareBackup()':'go(\'settings\')'}">${isNative?'Backup share karo':'Backup setup'}</button></div>`;
+  return''}
+function drawBackup(){
+  const el=$('#bkbox');if(!el)return;
+  let sn={};try{sn=JSON.parse(localStorage.getItem(SNAP)||'{}')}catch(e){}
+  let st;
+  if(isNative)st='<div class="banner info">📱 Phone par backup: <b>Backup share karo</b> dabao aur file WhatsApp / Google Drive / Gmail par bhej do. App har 3 din baad yaad dilayegi. Phone badalne par wahi file "Backup restore karo" se wapas aa jati hai.</div>';
+  else if(folderState==='unsupported')st='<div class="banner">Phone par folder auto-backup nahi hota. Neeche <b>Backup share karo</b> se file WhatsApp / Google Drive par bhejte raho (hafte mein ek baar), aur "har hafte auto download" on rakho.</div>';
+  else if(folderState==='ok')st='<div class="banner info">✅ Auto backup chal raha hai - har tabdeeli ke baad folder mein file save hoti hai (aakhri 30 din ki files rakhi jati hain).</div>';
+  else if(folderState==='need')st='<div class="banner">⚠️ Folder yaad hai lekin permission dobara deni hogi. <button class="btn pri sm" onclick="regrant()">Permission do</button></div>';
+  else st='<div class="banner">Abhi koi backup folder nahi chuna.</div>';
+  el.innerHTML=`${st}<p>Aakhri backup: <b>${esc(lastBackupText())}</b></p>
+  ${folderState!=='unsupported'?`<button class="btn pri" onclick="pickFolder()">📁 Backup folder chuno</button> <span class="hint">Behtar hai kisi alag drive/USB/Google Drive folder ko chuno (Desktop/Documents ka main folder browser allow nahi karta - uske andar naya folder bana lo).</span><br><br>`:''}
+  ${isNative?'':`<label class="chk"><input type="checkbox" ${S.settings.autoDownload?'checked':''} onchange="setS('autoDownload',this.checked)"> Har hafte backup file khud download ho (extra hifazat)</label><br>`}
+  <button class="btn pri" onclick="shareBackup()">📤 Backup share karo (WhatsApp / Drive)</button>
+  <button class="btn" onclick="downloadBackup()">⬇️ Backup download karo</button>
+  <label class="btn" style="display:inline-block;cursor:pointer">⬆️ Backup restore karo<input type="file" accept=".json" style="display:none" onchange="importBackup(this)"></label>
+  <h2 style="font-size:14px;margin-top:18px">Roz ki automatic copies (is browser ke andar)</h2>
+  ${Object.keys(sn).sort().reverse().map(d=>`<div style="margin:6px 0">${fDate(d)} <button class="btn sm" onclick="restoreSnap('${d}')">Restore</button></div>`).join('')||'<div class="hint">Abhi koi copy nahi</div>'}`}
+
+/* ---- csv ---- */
+function csvCell(v){v=String(v==null?'':v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csvDl(name,rows){dl(name,'\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n'),'text/csv')}
+function csvCust(){csvDl('customers-'+today()+'.csv',[['Naam','Phone','Area','Package','Fee','Status','Baqaya']].concat(S.customers.map(c=>[c.name,c.phone,c.area,pkgName(c),c.fee,c.status,outstanding(c.id)])))}
+function csvBills(){csvDl('bills-'+today()+'.csv',[['Bill No','Customer','Mahina','Total','Paid','Baqaya','Due date']].concat(S.bills.slice().sort((a,b)=>a.seq-b.seq).map(b=>{const c=cust(b.custId);return[b.no,c?c.name:'',bLabel(b),total(b),paidOf(b),dueOf(b),b.dueDate]})))}
+
+/* ================= PWA ================= */
+let deferredInstall=null;
+if(!isNative&&'serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!isNative)window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(page==='dash')render()});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;if(page==='dash')render()});
+function installApp(){if(!deferredInstall)return;deferredInstall.prompt();deferredInstall=null;setTimeout(render,500)}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+
+/* ================= Start ================= */
+(async function init(){
+  await initFolder();
+  snapshot();
+  autoRun();
+  if(!isNative&&S.settings.autoDownload&&(!S.lastDownload||diffDays(today(),S.lastDownload)>=7)&&(S.customers.length))setTimeout(downloadBackup,1500);
+  render();
+  if(folderState==='ok')scheduleFolder();
+  setInterval(()=>{const m=curMonth();autoRun();if(page==='dash')render()},30*60*1000);
+})();
+</script>
+</body>
+</html>
